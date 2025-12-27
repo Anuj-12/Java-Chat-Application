@@ -3,42 +3,42 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 
-public class Client {
-    String host;
+public class Client implements Host{
+    String server;
     int port;
 
     Socket client;
     OutputStream out;
     InputStream in;
 
-    Client(String host, int port){
-        this.host = host;
+    Client(String hostname, int port){
+        this.server = hostname;
         this.port = port;
     }
 
-    void connect(){
+    public void connect(){
         try{
-            client = new Socket(host, port);
+            client = new Socket(server, port);
             out = client.getOutputStream();
             in = client.getInputStream();
         }catch(Exception e){
-            System.out.println("Failed to connect");
+            System.out.println("Failed to connect to the server");
             throw new RuntimeException();
         }
     }
 
-    void send(String req){
-        byte[] message = req.getBytes();
+    public void send(String msg){
+        byte[] req = (msg + "\n").getBytes();
 
         try{
-            out.write(message);
+            out.write(req);
         }catch(IOException e){
             System.out.println("Failed to send message");
             throw new RuntimeException();
         }
     }
 
-    String read(){
+    public String read(){
         int c;
         StringBuilder sb = new StringBuilder();
 
